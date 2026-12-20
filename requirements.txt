@@ -1,0 +1,9 @@
+# Core dependencies verified with Python 3.13.13 on Windows (win_amd64).
+# mediapipe 1.4.0 includes opencv-contrib-python; do not add conflicting OpenCV packages
+# such as opencv-python-headless or mismatched OpenCV versions.
+mediapipe==1.4.0
+opencv-python==5.1.0.95
+numpy==2.5.5
+scikit-learn==1.10.0
+joblib==1.6.0
+torch==2.16.0

@@ -1,0 +1,215 @@
+{
+  "dataset_root": "data/raw/Fitness7",
+  "squat_directory": "data/raw/Fitness7/Dataset Exercise-wise/squat",
+  "top_level_exercises": [
+    "abs",
+    "back",
+    "bicep_curl",
+    "push_up",
+    "shoulder",
+    "squat",
+    "tricep"
+  ],
+  "non_video_metadata_files": [],
+  "total_squat_videos": 150,
+  "good_form_videos": 75,
+  "bad_form_videos": 75,
+  "participant_count": 25,
+  "participants": [
+    "subject_001",
+    "subject_002",
+    "subject_003",
+    "subject_004",
+    "subject_005",
+    "subject_006",
+    "subject_007",
+    "subject_008",
+    "subject_009",
+    "subject_010",
+    "subject_011",
+    "subject_012",
+    "subject_013",
+    "subject_014",
+    "subject_015",
+    "subject_016",
+    "subject_017",
+    "subject_018",
+    "subject_019",
+    "subject_020",
+    "subject_021",
+    "subject_022",
+    "subject_023",
+    "subject_024",
+    "subject_026"
+  ],
+  "videos_per_participant": {
+    "subject_001": 6,
+    "subject_002": 6,
+    "subject_003": 6,
+    "subject_004": 6,
+    "subject_005": 6,
+    "subject_006": 6,
+    "subject_007": 6,
+    "subject_008": 6,
+    "subject_009": 6,
+    "subject_010": 6,
+    "subject_011": 6,
+    "subject_012": 6,
+    "subject_013": 6,
+    "subject_014": 6,
+    "subject_015": 6,
+    "subject_016": 6,
+    "subject_017": 6,
+    "subject_018": 6,
+    "subject_019": 6,
+    "subject_020": 6,
+    "subject_021": 6,
+    "subject_022": 6,
+    "subject_023": 6,
+    "subject_024": 6,
+    "subject_026": 6
+  },
+  "camera_viewpoint_distribution": {
+    "diagonal": 50,
+    "front": 50,
+    "side": 50
+  },
+  "viewpoint_by_label_distribution": {
+    "diagonal:CORRECT": 25,
+    "diagonal:INCORRECT": 25,
+    "front:CORRECT": 25,
+    "front:INCORRECT": 25,
+    "side:CORRECT": 25,
+    "side:INCORRECT": 25
+  },
+  "video_format_distribution": {
+    "mp4": 150
+  },
+  "resolution_distribution": {
+    "348x624": 2,
+    "358x636": 9,
+    "540x960": 31,
+    "810x1440": 108
+  },
+  "fps_distribution": {
+    "15.0": 150
+  },
+  "frame_count_stats": {
+    "min": 123,
+    "median": 462,
+    "max": 580
+  },
+  "corrupted_video_count": 0,
+  "validation_status_distribution": {
+    "DUPLICATE_EXCLUDED": 2,
+    "DUPLICATE_LABEL_CONFLICT": 6,
+    "VALID": 142
+  },
+  "duplicate_label_conflicts": [
+    {
+      "md5": "a121fa32571a5e144a14ba6a068e779f",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_003",
+        "subject_003"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/bad/diagonal/subject_003_squat_bad_diagonal.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/good/diagonal/subject_003_squat_good_diagonal.mp4"
+      ]
+    },
+    {
+      "md5": "171e2178e9bda72367d0b891b92ae15c",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_023",
+        "subject_023"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/bad/side/subject_023_squat_bad_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/good/side/subject_023_squat_good_side.mp4"
+      ]
+    },
+    {
+      "md5": "dc373096304c3b26100cf7f433ec9e9d",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_026",
+        "subject_015"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/bad/side/subject_026_squat_bad_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/good/side/subject_015_squat_good_side.mp4"
+      ]
+    }
+  ],
+  "duplicate_same_label_groups": [
+    {
+      "md5": "d9ec1683176ab4daa63d8d32671adfdd",
+      "label": "INCORRECT",
+      "subjects": [
+        "subject_005",
+        "subject_006"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/bad/side/subject_005_squat_bad_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/bad/side/subject_006_squat_bad_side.mp4"
+      ]
+    },
+    {
+      "md5": "bc583249f7a343c666191e05389d0bd9",
+      "label": "CORRECT",
+      "subjects": [
+        "subject_005",
+        "subject_006"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/good/side/subject_005_squat_good_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/squat/good/side/subject_006_squat_good_side.mp4"
+      ]
+    }
+  ],
+  "clean_valid_side_view_summary": {
+    "total_valid_side_videos": 44,
+    "by_label": {
+      "CORRECT": 22,
+      "INCORRECT": 22
+    },
+    "unique_participants": 23,
+    "participants": [
+      "subject_001",
+      "subject_002",
+      "subject_003",
+      "subject_004",
+      "subject_005",
+      "subject_007",
+      "subject_008",
+      "subject_009",
+      "subject_010",
+      "subject_011",
+      "subject_012",
+      "subject_013",
+      "subject_014",
+      "subject_015",
+      "subject_016",
+      "subject_017",
+      "subject_018",
+      "subject_019",
+      "subject_020",
+      "subject_021",
+      "subject_022",
+      "subject_024",
+      "subject_026"
+    ]
+  },
+  "manifest_path": "data/processed/Squat/manifest.csv"
+}

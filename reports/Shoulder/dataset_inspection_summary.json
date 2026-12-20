@@ -1,0 +1,82 @@
+{
+  "exercise": "SHOULDERS",
+  "movement": "Dumbbell Overhead Shoulder Press",
+  "total_videos": 150,
+  "good_form_videos": 75,
+  "bad_form_videos": 75,
+  "participant_count": 25,
+  "camera_viewpoint_distribution": {
+    "diagonal": 50,
+    "front": 50,
+    "side": 50
+  },
+  "fps_distribution": {
+    "15.0": 150
+  },
+  "frame_count_stats": {
+    "min": 112,
+    "median": 460,
+    "max": 604
+  },
+  "corrupted_video_count": 0,
+  "validation_status_distribution": {
+    "DUPLICATE_LABEL_CONFLICT": 6,
+    "VALID": 144
+  },
+  "duplicate_label_conflicts": [
+    {
+      "md5": "4fad2a8247757d909e260a7552b12629",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_023",
+        "subject_023"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/shoulder/bad/diagonal/subject_023_shoulder_bad_diagonal.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/shoulder/good/front/subject_023_shoulder_good_front.mp4"
+      ]
+    },
+    {
+      "md5": "629ef2ec721077e87bd46a9d6094264b",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_016",
+        "subject_016"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/shoulder/bad/side/subject_016_shoulder_bad_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/shoulder/good/side/subject_016_shoulder_good_side.mp4"
+      ]
+    },
+    {
+      "md5": "1901f993aca4fa0e49c84e3adcf54438",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_023",
+        "subject_023"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/shoulder/bad/side/subject_023_shoulder_bad_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/shoulder/good/side/subject_023_shoulder_good_side.mp4"
+      ]
+    }
+  ],
+  "selected_viewpoint": "front",
+  "selected_clean_videos": {
+    "total": 49,
+    "by_label": {
+      "CORRECT": 24,
+      "INCORRECT": 25
+    },
+    "unique_participants": 25
+  }
+}

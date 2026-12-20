@@ -1,0 +1,17 @@
+video_id,participant_id,split,parent_video_label,pred_raw_cycles,pred_valid_reps,pred_left_valid,pred_right_valid,pred_invalid_attempts
+subject_001_bicep_curl_bad_front,subject_001,test,INCORRECT,13,13,7,6,0
+subject_002_bicep_curl_bad_front,subject_002,test,INCORRECT,6,6,3,3,7
+subject_009_bicep_curl_bad_front,subject_009,val,INCORRECT,33,30,15,15,6
+subject_010_bicep_curl_bad_front,subject_010,val,INCORRECT,15,15,8,7,0
+subject_012_bicep_curl_bad_front,subject_012,val,INCORRECT,13,13,7,6,1
+subject_014_bicep_curl_bad_front,subject_014,test,INCORRECT,11,11,8,3,11
+subject_017_bicep_curl_bad_front,subject_017,val,INCORRECT,4,4,2,2,11
+subject_019_bicep_curl_bad_front,subject_019,test,INCORRECT,5,5,5,0,6
+subject_001_bicep_curl_good_front,subject_001,test,CORRECT,15,15,7,8,0
+subject_002_bicep_curl_good_front,subject_002,test,CORRECT,7,7,3,4,0
+subject_009_bicep_curl_good_front,subject_009,val,CORRECT,24,24,12,12,0
+subject_010_bicep_curl_good_front,subject_010,val,CORRECT,14,14,7,7,0
+subject_012_bicep_curl_good_front,subject_012,val,CORRECT,11,11,5,6,0
+subject_014_bicep_curl_good_front,subject_014,test,CORRECT,11,11,8,3,8
+subject_017_bicep_curl_good_front,subject_017,val,CORRECT,18,18,9,9,1
+subject_019_bicep_curl_good_front,subject_019,test,CORRECT,1,1,0,1,19

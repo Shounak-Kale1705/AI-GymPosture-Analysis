@@ -1,0 +1,103 @@
+{
+  "total_videos": 144,
+  "good_form_videos": 72,
+  "bad_form_videos": 72,
+  "participant_count": 24,
+  "camera_viewpoint_distribution": {
+    "diagonal": 48,
+    "front": 48,
+    "side": 48
+  },
+  "resolution_distribution": {
+    "1440x810": 46,
+    "1620x2880": 2,
+    "358x636": 10,
+    "540x960": 6,
+    "624x348": 2,
+    "636x358": 2,
+    "636x360": 4,
+    "810x1440": 58,
+    "960x540": 14
+  },
+  "fps_distribution": {
+    "15.0": 144
+  },
+  "frame_count_stats": {
+    "min": 41,
+    "median": 295,
+    "max": 526
+  },
+  "corrupted_video_count": 0,
+  "validation_status_distribution": {
+    "DUPLICATE_EXCLUDED": 2,
+    "DUPLICATE_LABEL_CONFLICT": 4,
+    "VALID": 138
+  },
+  "duplicate_label_conflicts": [
+    {
+      "md5": "728942c92dcf418db400ccbf5ce0d35e",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_023",
+        "subject_023"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/push_up/bad/front/subject_023_push_up_bad_front.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/push_up/good/front/subject_023_push_up_good_front.mp4"
+      ]
+    },
+    {
+      "md5": "b2bd8180478745183d207bd34ca05049",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_019",
+        "subject_019"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/push_up/bad/side/subject_019_push_up_bad_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/push_up/good/side/subject_019_push_up_good_side.mp4"
+      ]
+    }
+  ],
+  "duplicate_same_label_groups": [
+    {
+      "md5": "8099704bef492c380a414e1d33de045b",
+      "label": "INCORRECT",
+      "subjects": [
+        "subject_014",
+        "subject_020"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/push_up/bad/side/subject_014_push_up_bad_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/push_up/bad/side/subject_020_push_up_bad_side.mp4"
+      ]
+    },
+    {
+      "md5": "d1a78093cee204ffd518d52b17c55584",
+      "label": "CORRECT",
+      "subjects": [
+        "subject_010",
+        "subject_013"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/push_up/good/side/subject_010_push_up_good_side.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/push_up/good/side/subject_013_push_up_good_side.mp4"
+      ]
+    }
+  ],
+  "selected_viewpoint": "side",
+  "selected_viewpoint_valid_summary": {
+    "total_valid_videos": 44,
+    "by_label": {
+      "CORRECT": 22,
+      "INCORRECT": 22
+    },
+    "unique_participants": 23
+  }
+}

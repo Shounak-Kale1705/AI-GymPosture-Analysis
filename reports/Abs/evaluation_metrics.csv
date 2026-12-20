@@ -1,0 +1,7 @@
+model,split,accuracy,balanced_accuracy,f1_macro,incorrect_recall,correct_recall
+RandomForest,train,0.9584,0.9581,0.9584,0.9316,0.9846
+RandomForest,val,0.5663,0.5691,0.5423,0.8049,0.3333
+RandomForest,test,0.5088,0.5088,0.5082,0.4737,0.5439
+PyTorchGRU,train,0.8286,0.8275,0.827,0.7421,0.9128
+PyTorchGRU,val,0.7952,0.7965,0.7933,0.9024,0.6905
+PyTorchGRU,test,0.4561,0.4561,0.4519,0.3684,0.5439

@@ -1,0 +1,608 @@
+{
+  "exercise_name": "PUSH-UP",
+  "selected_model_type": "PushUpGRUClassifier",
+  "selected_model_path": "models/push_up_gru.pth",
+  "selection_reason": "PyTorch GRU outperformed Random Forest on held-out validation (macro F1 0.9436 vs 0.5140, INCORRECT recall 0.9130 vs 0.9565).",
+  "available_models": {
+    "RandomForestClassifier": "models/push_up_form_classifier.joblib",
+    "PushUpGRUClassifier": "models/push_up_gru.pth"
+  },
+  "class_labels": {
+    "0": "INCORRECT",
+    "1": "CORRECT"
+  },
+  "sequence_feature_names": [
+    "elbow_angle",
+    "body_alignment_angle",
+    "body_inclination",
+    "torso_inclination",
+    "upper_arm_angle",
+    "hip_sag_norm",
+    "shoulder_height_norm",
+    "hip_height_norm",
+    "shoulder_dx_norm",
+    "elbow_dx_norm",
+    "elbow_dy_norm",
+    "hip_dx_norm",
+    "ankle_dx_norm",
+    "mean_visibility"
+  ],
+  "tabular_feature_names": [
+    "elbow_angle_min",
+    "elbow_angle_max",
+    "elbow_angle_mean",
+    "elbow_angle_std",
+    "elbow_angle_range",
+    "elbow_angle_at_bottom",
+    "elbow_angle_start",
+    "elbow_angle_end",
+    "body_alignment_angle_min",
+    "body_alignment_angle_max",
+    "body_alignment_angle_mean",
+    "body_alignment_angle_std",
+    "body_alignment_angle_range",
+    "body_alignment_angle_at_bottom",
+    "body_alignment_angle_start",
+    "body_alignment_angle_end",
+    "body_inclination_min",
+    "body_inclination_max",
+    "body_inclination_mean",
+    "body_inclination_std",
+    "body_inclination_range",
+    "body_inclination_at_bottom",
+    "body_inclination_start",
+    "body_inclination_end",
+    "torso_inclination_min",
+    "torso_inclination_max",
+    "torso_inclination_mean",
+    "torso_inclination_std",
+    "torso_inclination_range",
+    "torso_inclination_at_bottom",
+    "torso_inclination_start",
+    "torso_inclination_end",
+    "upper_arm_angle_min",
+    "upper_arm_angle_max",
+    "upper_arm_angle_mean",
+    "upper_arm_angle_std",
+    "upper_arm_angle_range",
+    "upper_arm_angle_at_bottom",
+    "upper_arm_angle_start",
+    "upper_arm_angle_end",
+    "hip_sag_norm_min",
+    "hip_sag_norm_max",
+    "hip_sag_norm_mean",
+    "hip_sag_norm_std",
+    "hip_sag_norm_range",
+    "hip_sag_norm_at_bottom",
+    "hip_sag_norm_start",
+    "hip_sag_norm_end",
+    "shoulder_height_norm_min",
+    "shoulder_height_norm_max",
+    "shoulder_height_norm_mean",
+    "shoulder_height_norm_std",
+    "shoulder_height_norm_range",
+    "shoulder_height_norm_at_bottom",
+    "shoulder_height_norm_start",
+    "shoulder_height_norm_end",
+    "hip_height_norm_min",
+    "hip_height_norm_max",
+    "hip_height_norm_mean",
+    "hip_height_norm_std",
+    "hip_height_norm_range",
+    "hip_height_norm_at_bottom",
+    "hip_height_norm_start",
+    "hip_height_norm_end",
+    "elbow_angle_vel_max_abs",
+    "elbow_angle_vel_mean_abs",
+    "elbow_angle_vel_std",
+    "body_alignment_angle_vel_max_abs",
+    "body_alignment_angle_vel_mean_abs",
+    "body_alignment_angle_vel_std",
+    "hip_sag_norm_vel_max_abs",
+    "hip_sag_norm_vel_mean_abs",
+    "hip_sag_norm_vel_std",
+    "duration_sec",
+    "descent_fraction",
+    "ascent_descent_ratio",
+    "mean_visibility_min",
+    "mean_visibility_mean"
+  ],
+  "sequence_length": 32,
+  "camera_viewpoint": "side",
+  "dataset_version": "Fitness-7 (Push-Up, side-view, deduplicated & conflict-filtered)",
+  "training_date_utc": "2026-12-18T07:09:51.066983+00:00",
+  "normalization_parameters": {
+    "coordinate_normalization": "Hip-centered, shoulder-to-hip scaled, aspect-ratio corrected",
+    "rf_scaler_mean": [
+      80.47856744412454,
+      158.41455934586062,
+      117.13024552868258,
+      24.263095218904557,
+      77.93599189019972,
+      80.47856744412454,
+      155.22479959303334,
+      153.78744504374842,
+      165.4881471572384,
+      176.42544516286543,
+      172.48528594970702,
+      2.875854958161231,
+      10.937297993321572,
+      172.73752832720356,
+      170.60431429955267,
+      171.43864920831496,
+      74.42679679855223,
+      88.44992016207787,
+      82.9870358374811,
+      4.329134050492318,
+      14.023123365832914,
+      87.54446411132812,
+      76.50126195107737,
+      76.68264529628138,
+      77.43694042082755,
+      91.15889100105532,
+      85.06797561645507,
+      4.185330207501688,
+      13.721950580227759,
+      89.4981564675608,
+      80.08431446936822,
+      79.15696791371991,
+      19.92259543778435,
+      67.86436341808688,
+      42.151865470024845,
+      14.540148480476871,
+      47.941767969439105,
+      27.654086654224702,
+      62.16116304089946,
+      60.075115096569064,
+      -0.07127586210356845,
+      0.010240329303774014,
+      -0.016362724880327147,
+      0.018883737917208383,
+      0.0815161909847971,
+      -0.014299710353389533,
+      -0.03224914399738003,
+      -0.02439526736803424,
+      0.14866491268441032,
+      0.40333632502344346,
+      0.2576517043649332,
+      0.07891021337540399,
+      0.2546714127784775,
+      0.16711662152121143,
+      0.37028568451623284,
+      0.3709969203399763,
+      0.14512161727617504,
+      0.3257648489648296,
+      0.2229557805844853,
+      0.05395580821580464,
+      0.18064323204659646,
+      0.1641466771462752,
+      0.29991863214320713,
+      0.2937755093098648,
+      439.9133085927656,
+      154.32536187941028,
+      191.55818654952512,
+      91.2524145495507,
+      20.499086198499125,
+      30.636772284969208,
+      0.7492782371419091,
+      0.12556321322917938,
+      0.22307304792827176,
+      1.264301085279834,
+      0.5085327701222512,
+      1.1479947297803816,
+      0.9770124948793842,
+      0.9827639120240366
+    ],
+    "rf_scaler_scale": [
+      20.401888420080052,
+      7.6962808069595,
+      9.669226842803537,
+      7.643728886537445,
+      24.387626957283665,
+      20.401888420080052,
+      7.907200074928757,
+      8.003884850004427,
+      18.047710403270013,
+      6.1016392532327055,
+      7.586366595786516,
+      4.097608258435458,
+      16.918783601965178,
+      8.08646962956607,
+      13.518521968632156,
+      12.904143726138212,
+      8.728811231948773,
+      2.8980522010230017,
+      2.5970409285350895,
+      2.509274109816565,
+      9.240265193011355,
+      3.336973263375218,
+      7.02314768878951,
+      5.963640142474682,
+      6.665118660294183,
+      7.130226931914449,
+      6.352746380840437,
+      1.8887790469335521,
+      6.035771557538589,
+      7.358713824186375,
+      7.712884377683701,
+      7.069956014435488,
+      17.776051372422742,
+      19.1332269102598,
+      16.036906759697267,
+      6.594309537210127,
+      21.467191330261638,
+      22.34186864256373,
+      18.225314612006674,
+      17.594939621424366,
+      0.26594343475522625,
+      0.09507035500116284,
+      0.042307965197164794,
+      0.06100862901751388,
+      0.3386821478030578,
+      0.042995845049157135,
+      0.1031265585405509,
+      0.11665693545057121,
+      0.07791114992474663,
+      0.0667889233371869,
+      0.055829872841933574,
+      0.024609673326022482,
+      0.09137372275677447,
+      0.06284248546025245,
+      0.09627204694037945,
+      0.08758209372706792,
+      0.08934220606241615,
+      0.07199761948340462,
+      0.06308854875302987,
+      0.022478764440666144,
+      0.09608751543328821,
+      0.0711202931776121,
+      0.0952355736479213,
+      0.07652049917715156,
+      319.51469482760217,
+      78.92245831880165,
+      110.79562768031089,
+      207.35661206888165,
+      17.7538529728968,
+      48.11747328889185,
+      3.9389644801933628,
+      0.3840242068537804,
+      0.9738662903329995,
+      0.48937981850902634,
+      0.12341859712409442,
+      1.0284009957574383,
+      0.0299820141987042,
+      0.019334394240856805
+    ],
+    "gru_seq_mean": [
+      117.13011932373047,
+      172.48509216308594,
+      82.98690032958984,
+      85.06783294677734,
+      42.15192413330078,
+      -0.016362706199288368,
+      0.25765150785446167,
+      0.22295637428760529,
+      0.06194736808538437,
+      -0.041966311633586884,
+      -0.1465369462966919,
+      -0.34364187717437744,
+      -0.9212566018104553,
+      0.982765257358551
+    ],
+    "gru_seq_std": [
+      27.21432876586914,
+      9.089211463928223,
+      5.637594699859619,
+      7.838477611541748,
+      22.62924575805664,
+      0.07660695165395737,
+      0.09974676370620728,
+      0.08600399643182755,
+      0.06965729594230652,
+      0.031095508486032486,
+      0.05381546542048454,
+      0.07571975141763687,
+      0.07584112882614136,
+      0.020876437425613403
+    ]
+  },
+  "training_participant_split": {
+    "train": {
+      "participants": [
+        "subject_001",
+        "subject_004",
+        "subject_005",
+        "subject_006",
+        "subject_008",
+        "subject_010",
+        "subject_012",
+        "subject_013",
+        "subject_014",
+        "subject_015",
+        "subject_016",
+        "subject_017",
+        "subject_018",
+        "subject_022",
+        "subject_024"
+      ],
+      "participant_count": 15,
+      "video_count": 28,
+      "cycle_count": 310,
+      "class_distribution": {
+        "CORRECT": 183,
+        "INCORRECT": 127
+      }
+    },
+    "val": {
+      "participants": [
+        "subject_003",
+        "subject_009",
+        "subject_011"
+      ],
+      "participant_count": 3,
+      "video_count": 6,
+      "cycle_count": 55,
+      "class_distribution": {
+        "CORRECT": 32,
+        "INCORRECT": 23
+      }
+    },
+    "test": {
+      "participants": [
+        "subject_002",
+        "subject_007",
+        "subject_021",
+        "subject_023"
+      ],
+      "participant_count": 4,
+      "video_count": 7,
+      "cycle_count": 73,
+      "class_distribution": {
+        "CORRECT": 43,
+        "INCORRECT": 30
+      }
+    }
+  },
+  "evaluation_metrics": {
+    "RandomForestClassifier": {
+      "best_params": {
+        "n_estimators": 100,
+        "max_depth": 3,
+        "min_samples_leaf": 3,
+        "max_features": "sqrt",
+        "class_weight": "balanced",
+        "random_state": 42
+      },
+      "train": {
+        "accuracy": 0.929,
+        "balanced_accuracy": 0.9194,
+        "precision_macro": 0.9347,
+        "recall_macro": 0.9194,
+        "f1_macro": 0.9254,
+        "f1_weighted": 0.9284,
+        "per_class": {
+          "INCORRECT": {
+            "precision": 0.9565,
+            "recall": 0.8661,
+            "f1": 0.9091,
+            "support": 127
+          },
+          "CORRECT": {
+            "precision": 0.9128,
+            "recall": 0.9727,
+            "f1": 0.9418,
+            "support": 183
+          }
+        },
+        "confusion_matrix_labels": [
+          "INCORRECT",
+          "CORRECT"
+        ],
+        "confusion_matrix": [
+          [
+            110,
+            17
+          ],
+          [
+            5,
+            178
+          ]
+        ]
+      },
+      "val": {
+        "accuracy": 0.5455,
+        "balanced_accuracy": 0.6033,
+        "precision_macro": 0.6836,
+        "recall_macro": 0.6033,
+        "f1_macro": 0.514,
+        "f1_weighted": 0.4937,
+        "per_class": {
+          "INCORRECT": {
+            "precision": 0.4783,
+            "recall": 0.9565,
+            "f1": 0.6377,
+            "support": 23
+          },
+          "CORRECT": {
+            "precision": 0.8889,
+            "recall": 0.25,
+            "f1": 0.3902,
+            "support": 32
+          }
+        },
+        "confusion_matrix_labels": [
+          "INCORRECT",
+          "CORRECT"
+        ],
+        "confusion_matrix": [
+          [
+            22,
+            1
+          ],
+          [
+            24,
+            8
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.6301,
+        "balanced_accuracy": 0.5752,
+        "precision_macro": 0.6244,
+        "recall_macro": 0.5752,
+        "f1_macro": 0.555,
+        "f1_weighted": 0.5875,
+        "per_class": {
+          "INCORRECT": {
+            "precision": 0.6154,
+            "recall": 0.2667,
+            "f1": 0.3721,
+            "support": 30
+          },
+          "CORRECT": {
+            "precision": 0.6333,
+            "recall": 0.8837,
+            "f1": 0.7379,
+            "support": 43
+          }
+        },
+        "confusion_matrix_labels": [
+          "INCORRECT",
+          "CORRECT"
+        ],
+        "confusion_matrix": [
+          [
+            8,
+            22
+          ],
+          [
+            5,
+            38
+          ]
+        ]
+      }
+    },
+    "PushUpGRUClassifier": {
+      "best_epoch": 2,
+      "hyperparameters": {
+        "epochs": 120,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "hidden_size": 32,
+        "num_layers": 2,
+        "dropout": 0.3,
+        "patience": 25,
+        "weight_decay": 0.001,
+        "seed": 42
+      },
+      "train": {
+        "accuracy": 0.6839,
+        "balanced_accuracy": 0.6744,
+        "precision_macro": 0.6736,
+        "recall_macro": 0.6744,
+        "f1_macro": 0.674,
+        "f1_weighted": 0.6842,
+        "per_class": {
+          "INCORRECT": {
+            "precision": 0.6124,
+            "recall": 0.622,
+            "f1": 0.6172,
+            "support": 127
+          },
+          "CORRECT": {
+            "precision": 0.7348,
+            "recall": 0.7268,
+            "f1": 0.7308,
+            "support": 183
+          }
+        },
+        "confusion_matrix_labels": [
+          "INCORRECT",
+          "CORRECT"
+        ],
+        "confusion_matrix": [
+          [
+            79,
+            48
+          ],
+          [
+            50,
+            133
+          ]
+        ]
+      },
+      "val": {
+        "accuracy": 0.9455,
+        "balanced_accuracy": 0.9409,
+        "precision_macro": 0.947,
+        "recall_macro": 0.9409,
+        "f1_macro": 0.9436,
+        "f1_weighted": 0.9453,
+        "per_class": {
+          "INCORRECT": {
+            "precision": 0.9545,
+            "recall": 0.913,
+            "f1": 0.9333,
+            "support": 23
+          },
+          "CORRECT": {
+            "precision": 0.9394,
+            "recall": 0.9688,
+            "f1": 0.9538,
+            "support": 32
+          }
+        },
+        "confusion_matrix_labels": [
+          "INCORRECT",
+          "CORRECT"
+        ],
+        "confusion_matrix": [
+          [
+            21,
+            2
+          ],
+          [
+            1,
+            31
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.4658,
+        "balanced_accuracy": 0.4407,
+        "precision_macro": 0.4384,
+        "recall_macro": 0.4407,
+        "f1_macro": 0.4388,
+        "f1_weighted": 0.4607,
+        "per_class": {
+          "INCORRECT": {
+            "precision": 0.3333,
+            "recall": 0.3,
+            "f1": 0.3158,
+            "support": 30
+          },
+          "CORRECT": {
+            "precision": 0.5435,
+            "recall": 0.5814,
+            "f1": 0.5618,
+            "support": 43
+          }
+        },
+        "confusion_matrix_labels": [
+          "INCORRECT",
+          "CORRECT"
+        ],
+        "confusion_matrix": [
+          [
+            9,
+            21
+          ],
+          [
+            18,
+            25
+          ]
+        ]
+      }
+    }
+  }
+}

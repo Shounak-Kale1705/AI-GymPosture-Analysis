@@ -1,0 +1,142 @@
+{
+  "model_path": "models/squat_form_classifier.joblib",
+  "train_samples": 357,
+  "val_samples": 77,
+  "best_params": {
+    "n_estimators": 150,
+    "max_depth": 3,
+    "min_samples_leaf": 5,
+    "max_features": "sqrt",
+    "class_weight": "balanced_subsample",
+    "random_state": 42
+  },
+  "train_metrics": {
+    "accuracy": 0.8431372549019608,
+    "macro_f1": 0.8429881879869314,
+    "weighted_f1": 0.8429746364492013,
+    "per_class": {
+      "INCORRECT": {
+        "precision": 0.8682634730538922,
+        "recall": 0.8100558659217877,
+        "f1": 0.838150289017341,
+        "support": 179
+      },
+      "CORRECT": {
+        "precision": 0.8210526315789474,
+        "recall": 0.8764044943820225,
+        "f1": 0.8478260869565217,
+        "support": 178
+      }
+    },
+    "confusion_matrix_labels": [
+      "INCORRECT",
+      "CORRECT"
+    ],
+    "confusion_matrix": [
+      [
+        145,
+        34
+      ],
+      [
+        22,
+        156
+      ]
+    ]
+  },
+  "val_metrics": {
+    "accuracy": 0.7272727272727273,
+    "macro_f1": 0.7265347539320142,
+    "weighted_f1": 0.7263502605968359,
+    "per_class": {
+      "INCORRECT": {
+        "precision": 0.6976744186046512,
+        "recall": 0.7894736842105263,
+        "f1": 0.7407407407407407,
+        "support": 38
+      },
+      "CORRECT": {
+        "precision": 0.7647058823529411,
+        "recall": 0.6666666666666666,
+        "f1": 0.7123287671232876,
+        "support": 39
+      }
+    },
+    "confusion_matrix_labels": [
+      "INCORRECT",
+      "CORRECT"
+    ],
+    "confusion_matrix": [
+      [
+        30,
+        8
+      ],
+      [
+        13,
+        26
+      ]
+    ]
+  },
+  "top_15_features": [
+    {
+      "feature": "shin_inclination_mean",
+      "importance": 0.064234
+    },
+    {
+      "feature": "thigh_inclination_at_bottom",
+      "importance": 0.062259
+    },
+    {
+      "feature": "duration_sec",
+      "importance": 0.061239
+    },
+    {
+      "feature": "shin_inclination_at_bottom",
+      "importance": 0.047555
+    },
+    {
+      "feature": "thigh_inclination_start",
+      "importance": 0.034111
+    },
+    {
+      "feature": "thigh_inclination_min",
+      "importance": 0.029837
+    },
+    {
+      "feature": "knee_dx_norm_start",
+      "importance": 0.028971
+    },
+    {
+      "feature": "hip_angle_mean",
+      "importance": 0.028252
+    },
+    {
+      "feature": "hip_angle_at_bottom",
+      "importance": 0.027534
+    },
+    {
+      "feature": "thigh_inclination_max",
+      "importance": 0.026718
+    },
+    {
+      "feature": "knee_dx_norm_min",
+      "importance": 0.023575
+    },
+    {
+      "feature": "shin_inclination_std",
+      "importance": 0.023137
+    },
+    {
+      "feature": "shin_inclination_min",
+      "importance": 0.022195
+    },
+    {
+      "feature": "hip_angle_min",
+      "importance": 0.020623
+    },
+    {
+      "feature": "shin_inclination_range",
+      "importance": 0.020042
+    }
+  ],
+  "num_trials": 48
+}

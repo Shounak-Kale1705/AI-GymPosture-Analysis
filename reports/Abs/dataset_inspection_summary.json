@@ -1,0 +1,82 @@
+{
+  "exercise": "ABS",
+  "movement": "Standing Lateral Side Bends (Oblique Crunches)",
+  "total_videos": 150,
+  "good_form_videos": 75,
+  "bad_form_videos": 75,
+  "participant_count": 25,
+  "camera_viewpoint_distribution": {
+    "diagonal": 50,
+    "front": 50,
+    "side": 50
+  },
+  "fps_distribution": {
+    "15.0": 150
+  },
+  "frame_count_stats": {
+    "min": 129,
+    "median": 461,
+    "max": 542
+  },
+  "corrupted_video_count": 0,
+  "validation_status_distribution": {
+    "DUPLICATE_LABEL_CONFLICT": 6,
+    "VALID": 144
+  },
+  "duplicate_label_conflicts": [
+    {
+      "md5": "e2a0323f65c9c01dde7af9ba2b2338b5",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_023",
+        "subject_023"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/abs/bad/diagonal/subject_023_abs_bad_diagonal.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/abs/good/diagonal/subject_023_abs_good_diagonal.mp4"
+      ]
+    },
+    {
+      "md5": "5582b88b29d499968327912194cb9a02",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_023",
+        "subject_023"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/abs/bad/front/subject_023_abs_bad_front.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/abs/good/front/subject_023_abs_good_front.mp4"
+      ]
+    },
+    {
+      "md5": "7446595f0566b8e7ac7a0402314f0a15",
+      "labels": [
+        "CORRECT",
+        "INCORRECT"
+      ],
+      "subjects": [
+        "subject_024",
+        "subject_024"
+      ],
+      "paths": [
+        "data/raw/Fitness7/Dataset Exercise-wise/abs/bad/front/subject_024_abs_bad_front.mp4",
+        "data/raw/Fitness7/Dataset Exercise-wise/abs/good/front/subject_024_abs_good_front.mp4"
+      ]
+    }
+  ],
+  "selected_viewpoint": "front",
+  "selected_clean_videos": {
+    "total": 46,
+    "by_label": {
+      "CORRECT": 23,
+      "INCORRECT": 23
+    },
+    "unique_participants": 23
+  }
+}
