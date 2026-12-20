@@ -1,207 +1,246 @@
-# AI-Based Gym Posture Correction and Repetition Counting System
+# AI-Based Gym Posture Correction & Repetition Counting System
 
-A local, real-time computer vision and machine learning application built with Python, OpenCV, NumPy, MediaPipe Pose Landmarker, scikit-learn, and PyTorch. It captures live webcam video, extracts 33 human body landmarks, evaluates exercise posture, and increments the repetition counter **only** when a complete repetition is performed with acceptable form and reliable landmark visibility.
+A real-time, local computer vision and machine learning fitness coach built with **Python**, **OpenCV**, **MediaPipe Pose Landmarker (Tasks API)**, **NumPy**, **scikit-learn**, and **PyTorch**.
 
----
+The application analyzes your body posture live from your webcam, displays a color-coded skeleton and joint angles, detects posture mistakes in real time, and increments the repetition counter **only when a full repetition is completed with acceptable form**.
 
-## 1. Project Description
-
-- **Supported Live Exercises**:
-  - **Squats (`1`)**: Evaluated via the trained Fitness-7 **Random Forest** sequence classifier (`models/squat_form_classifier.joblib`) integrated into `posture_analysis.py`, with automatic **rule-based fallback** if the model artifact is unavailable or fails to load.
-  - **Bicep Curls (`2`)**: Dual-arm **front-view** tracking with the trained Fitness-7 **PyTorch GRU** classifier (`models/bicep_curl_gru.pth`) integrated into `posture_analysis.py` (with **rule-based fallback**), plus independent left-arm and right-arm 5-phase repetition counting (`EXTENDED/CURLING/PEAK/LOWERING/COMPLETED`) for alternating dumbbell curls.
-  - **Push-Ups (`3`)**: Rule-based side-view assessment of elbow depth, shoulder-hip-ankle plank alignment, and horizontal body orientation.
-- **Form-Gated Repetition Counting**:
-  - Exercise-specific 5-phase state machines (`STANDING/DESCENDING/BOTTOM/ASCENDING/COMPLETED` for squats) ensure `rep_count += 1` occurs **only** when: (1) a full repetition cycle completes, (2) landmark visibility/confidence is sufficient, and (3) posture classification is `CORRECT`.
-  - Incorrect, incomplete, or uncertain repetitions never increment or erase prior successful counts.
-- **OpenCV Local UI (`cv2.imshow`)**: No web server, database, or cloud upload is used.
+> Everything runs **100% locally** inside an OpenCV desktop window (`cv2.imshow`) — no web server, database, cloud API, or video upload is required.
 
 ---
 
-## 2. Dataset Location & Structure
+## Table of Contents
 
-Training and evaluation used the locally extracted **Fitness-7** dataset:
-
-- **Dataset Location**: `data/raw/Fitness7/`
-- **Observed Structure**:
-  ```text
-  data/raw/Fitness7/
-  └── Dataset Exercise-wise/
-      ├── abs/
-      ├── back/
-      ├── bicep_curl/
-      ├── push_up/
-      ├── shoulder/
-      ├── squat/
-      │   ├── good/
-      │   │   ├── diagonal/
-      │   │   ├── front/
-      │   │   └── side/
-      │   └── bad/
-      │       ├── diagonal/
-      │       ├── front/
-      │       └── side/
-      └── tricep/
-  ```
-- Filenames follow `subject_XXX_squat_<good|bad>_<view>.mp4` (no external CSV/JSON metadata files are included).
+1. [Key Features](#1-key-features)
+2. [Supported Exercises & Correct Posture Guide](#2-supported-exercises--correct-posture-guide)
+3. [How to Run & See It Yourself (Quick Start)](#3-how-to-run--see-it-yourself-quick-start)
+4. [Try These Live Tests on Camera](#4-try-these-live-tests-on-camera)
+5. [How Repetition Validation Works](#5-how-repetition-validation-works)
+6. [Project Architecture](#6-project-architecture)
+7. [Trained Models & Evaluation Results (Fitness-7)](#7-trained-models--evaluation-results-fitness-7)
+8. [Optional: Re-Running Dataset Preprocessing & Training](#8-optional-re-running-dataset-preprocessing--training)
+9. [Known Limitations & Troubleshooting](#9-known-limitations--troubleshooting)
 
 ---
 
-## 3. Dataset Inspection Findings
+## 1. Key Features
 
-Full report: [reports/dataset_inspection_report.md](reports/dataset_inspection_report.md) | Manifest: [data/processed/Squat/manifest.csv](data/processed/Squat/manifest.csv)
-
-- **Total Squat Videos**: `150` `.mp4` files (`75` `good`, `75` `bad`; `25` per class across `side`, `front`, and `diagonal` views).
-- **Participants**: `25` unique IDs (`subject_001`–`subject_024`, `subject_026`; `subject_025` absent), `6` videos each.
-- **Technical Properties**: `15.0` FPS across all `150` videos; frame counts `123`–`580` (median `462`); portrait resolutions (`810x1440`, `540x960`, `358x636`, `348x624`); `0` corrupted files.
-- **Duplicate & Label Conflict Findings**:
-  - `6` videos (`3` MD5 pairs) were **byte-identical files with conflicting `good` vs. `bad` labels** (`subject_003` diagonal, `subject_023` side, and `subject_015` good side == `subject_026` bad side). All `6` were excluded.
-  - `2` side-view videos (`subject_006` good/bad) were exact MD5 duplicates of `subject_005`; canonical copies were retained and duplicates excluded to prevent cross-participant leakage.
-- **Clean Side-View Subset**: `44` unique videos (`22` `CORRECT`, `22` `INCORRECT`, `23` unique participants).
-
----
-
-## 4. Preprocessing & Feature Extraction Methodology
-
-Shared logic lives in [training/inference_utils.py](training/inference_utils.py) and is reused identically during live webcam inference:
-
-1. **Pose Extraction**: Every frame (`sample_stride=1` at `15.0` FPS) is converted BGR → RGB and passed through a single reused `PoseEstimator` (`models/pose_landmarker_lite.task`, `RunningMode.VIDEO`).
-2. **Side Selection & Normalization**: Selects the most reliable visible side (`LEFT` or `RIGHT`: `SHOULDER`, `HIP`, `KNEE`, `ANKLE`, `visibility >= 0.5`). Coordinates are aspect-ratio corrected (`x * width, y * height`), hip-centered, normalized by total limb-chain length (`|shoulder-hip| + |hip-knee| + |knee-ankle|`), and canonicalized by horizontal facing direction.
-3. **14 Per-Frame Sequence Features**: `knee_angle`, `hip_angle`, `torso_inclination`, `thigh_inclination`, `shin_inclination`, `hip_height_norm`, `shoulder_height_norm`, `shoulder_dx_norm`, `shoulder_dy_norm`, `knee_dx_norm`, `knee_dy_norm`, `ankle_dx_norm`, `ankle_dy_norm`, `mean_visibility`.
-4. **Cycle Segmentation & Resampling**: Standing-to-standing squat cycles (`>= 20°` ROM, `>= 80%` frame coverage, anatomical glitch filtering) are resampled to `32` chronological time steps (`(32, 14)`), and summarized into `78` temporal tabular features (min, max, mean, std, range, bottom/start/end values, angular velocity statistics, duration, ascent/descent ratio, visibility).
-5. **Participant-Independent Splitting**: Grouped strictly by `participant_id` (`16` train / `3` val / `4` test subjects; `357` train / `77` val / `59` test cycles; zero participant or video overlap). Feature scaling is fitted exclusively on `train`.
+- **Real-Time Pose Estimation**: Uses Google's pretrained `pose_landmarker_lite.task` (33 body landmarks, `RunningMode.VIDEO`) initialized once for responsive live tracking.
+- **5 Supported Exercises** (switchable live without restarting the webcam):
+  - `1` — **Squats** (side profile)
+  - `2` — **Bicep Curls** (front view, full-body or upper-body desk framing, independent Left/Right arm tracking)
+  - `3` — **Push-Ups** (side profile on floor)
+  - `4` — **Shoulders — Overhead Dumbbell Press** (front view, full-body or desk framing)
+  - `5` — **Abs — Standing Lateral Side Bends** (front view, full-body or waist-up framing)
+- **Form-Gated Repetition Counting**: Each exercise uses a 5-phase finite-state machine with hysteresis and debounce. Incorrect, shallow, or low-visibility attempts are rejected **without erasing** prior successful reps.
+- **Hybrid ML + Biomechanical Guardrails with Automatic Fallback**: Uses trained **PyTorch GRU** and **Random Forest** models saved in `models/`, and automatically falls back to `RULE_BASED_FALLBACK` if a model artifact is missing.
+- **Interactive OpenCV HUD**: Shows skeleton overlay, live joint angles, posture status (`CORRECT` / `INCORRECT` / `UNCERTAIN`), current phase, active mode (`[TRAINED MODEL]` or `[RULE FALLBACK]`), and clickable top-right buttons alongside keyboard shortcuts.
 
 ---
 
-## 5. Model Architectures & Training Commands
+## 2. Supported Exercises & Correct Posture Guide
 
-- **Baseline Model (Selected)**: `StandardScaler` + `RandomForestClassifier` (`n_estimators=150`, `max_depth=3`, `min_samples_leaf=5`, `max_features='sqrt'`, `class_weight='balanced_subsample'`), tuned via 5-fold `StratifiedGroupKFold` within `train`.
-- **Sequence Neural Model**: 2-layer PyTorch `SquatGRUClassifier` (`hidden_size=48`, `dropout=0.3`, LayerNorm + last/mean pooling, Adam `lr=1e-3`, `weight_decay=1e-3`, class-weighted `CrossEntropyLoss`, early stopping `patience=25`).
+Follow the camera placement and form cues below so the system tracks your joints accurately and counts valid repetitions:
 
-### Installation & Training Commands
+| Key / Button | Exercise | Camera Positioning | Required Landmarks in View | How a Rep Is Counted (`CORRECT`) | Common Mistakes Flagged (`INCORRECT`) |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **`1`** | **Squats** | Stand **sideways (~90° profile)**, 2–3 m from the webcam | Shoulder, Hip, Knee, Ankle (one full side) | Start standing (`knee >= 152°`), descend below `knee <= 115°`, return cleanly to standing | `Excessive forward torso lean` (`> 65°`), `Excessive hip collapse` (`< 25°`), `Insufficient squat depth` |
+| **`2`** | **Bicep Curls** | **Face the camera** (works full-body or upper-body desk framing) | Left & Right Shoulders, Elbows, Wrists (Hips optional fallback) | Extend arm (`elbow >= 140°`), curl up cleanly to `<= 70°` (`ROM >= 50°`), lower back to extension (tracked independently for Left & Right arms) | `Excessive shoulder swinging`, `Excessive shoulder elevation`, `Excessive upper-arm movement`, `Incomplete curl range of motion` |
+| **`3`** | **Push-Ups** | **Side profile on the floor** | Shoulder, Elbow, Wrist, Hip, Ankle (one full side) | Hold horizontal plank (`body inclination >= 50°`, straight `shoulder-hip-ankle >= 155°`), lower elbow to `<= 95°`, press back up to `>= 155°` | `Hip sagging - keep body straight`, `Hips too high - flatten plank`, `Insufficient push-up depth` (standing upright shows `Assume horizontal push-up position`) |
+| **`4`** | **Shoulders** *(Overhead Press)* | **Face the camera** (full-body or desk framing) | Left & Right Shoulders, Elbows, Wrists (Hips optional) | Start racked (`abduction <= 112°`), press both arms overhead (`abduction >= 135°`, `elbow >= 132°`), lower symmetrically back to rack | `Uneven press - keep both arms balanced`, `Excessive torso lean - keep core tight`, `Press higher for full shoulder lockout` |
+| **`5`** | **Abs** *(Standing Side Bends)* | **Face the camera** (full-body or waist-up framing) | Left & Right Shoulders and Hips (Wrists optional) | Start upright (`torso inclination <= 9°`), bend torso laterally (`>= 14°`) while keeping hips level, return upright | `Keep hips level - isolate obliques` (`hip tilt > 14°`), `Bend deeper to engage obliques` |
+
+> **Uncertain / Missing Tracking Protection**: If you step out of view or key joints are occluded (`visibility < 0.4`), the banner displays `PERSON NOT DETECTED - ADJUST POSITION` or `LOW LANDMARK VISIBILITY - ADJUST POSITION` with status `UNCERTAIN`—never falsely counting a rep or flagging an error.
+
+---
+
+## 3. How to Run & See It Yourself (Quick Start)
+
+### Prerequisites
+
+- **Python 3.13** (verified with `Python 3.13.13` on Windows; other Python 3.10+ versions compatible with `mediapipe` and `torch` may also work via compatible package versions)
+- A connected **webcam** (camera index `0` by default)
+- Pretrained model assets are already included inside [`models/`](models/), including [`models/pose_landmarker_lite.task`](models/pose_landmarker_lite.task)
+
+### Step 1 — Clone the Repository
 
 ```powershell
-# 1. Install dependencies in .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+git clone <your-repo-url>
+cd AIPostureCorrection
+```
 
-# 2. Phase 1: Inspect Fitness-7 & generate manifest
-.\.venv\Scripts\python.exe training/inspect_dataset.py
+### Step 2 — Create & Activate a Virtual Environment
 
-# 3. Phase 2 & 3: Extract MediaPipe features & participant splits
-.\.venv\Scripts\python.exe training/preprocess_dataset.py
+**Windows (PowerShell):**
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-# 4. Phase 4 & 5: Train Random Forest & GRU models
-.\.venv\Scripts\python.exe training/train_random_forest.py
-.\.venv\Scripts\python.exe training/train_gru.py
+**macOS / Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-# 5. Phase 6 & 7: Evaluate on val/test & save metadata
-.\.venv\Scripts\python.exe training/evaluate_models.py
+### Step 3 — Install Dependencies
+
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+> Note: `mediapipe==1.4.0` pairs with `opencv-python==5.1.0.95` and `numpy==2.5.5` in [`requirements.txt`](requirements.txt). Avoid installing conflicting OpenCV packages (such as `opencv-python-headless`) into the same environment.
+
+### Step 4 — Launch the Live Webcam Application
+
+```powershell
+python main.py
+```
+
+*(On Windows without activating the shell first, you can also run directly with `.\.venv\Scripts\python.exe main.py`.)*
+
+### Step 5 — Controls Inside the OpenCV Window
+
+You can control the app using **either keyboard keys** (make sure the OpenCV window has focus) **or by clicking the top-right on-screen buttons**:
+
+- **`1`** or click **`[1] Squats`** → Switch to Squats
+- **`2`** or click **`[2] Bicep Curls`** → Switch to Bicep Curls
+- **`3`** or click **`[3] Push-Ups`** → Switch to Push-Ups
+- **`4`** or click **`[4] Shoulders`** → Switch to Shoulders (Overhead Press)
+- **`5`** or click **`[5] Abs`** → Switch to Abs (Standing Side Bends)
+- **`N`** or **`Tab`** → Cycle through all 5 exercises
+- **`R`** or click **`[R] Reset`** → Reset repetition counter & posture state
+- **`Q`**, **`ESC`**, or click **`[Q] Quit`** → Exit cleanly and release webcam + MediaPipe
+
+---
+
+## 4. Try These Live Tests on Camera
+
+Once the OpenCV window opens, run through these quick checks to see every behavior in action:
+
+1. **Confirm Active Mode**: Look at the top-left HUD (`AI GYM COACH`) — verify it displays `Exercise: SQUAT [TRAINED MODEL]`.
+2. **Test a Valid Squat (`1`)**: Stand sideways (~90° profile) with your whole body visible. Perform one full squat below parallel and stand back up → HUD stays green (`CORRECT`), bottom alert flashes `GOOD REP! TOTAL: 01`, and `Repetitions: 01`.
+3. **Test an Incomplete / Shallow Squat**: Squat halfway down and stand back up without reaching full depth → HUD flags `INSUFFICIENT SQUAT DEPTH` (`INCORRECT`) and **`Repetitions` stays `01`**.
+4. **Test Alternating Bicep Curls (`2`)**: Click **`[2] Bicep Curls`** or press `2`. Face the webcam (standing or sitting at a desk). Perform one left-arm curl and one right-arm curl → `L:01 R:01` and `Repetitions: 02`. Try swinging your torso/upper arm backward (`Excessive shoulder swinging`) → attempted rep is rejected without reducing your valid count.
+5. **Test Push-Ups (`3`)**: Press `3`. While standing upright, the banner instructs `ASSUME HORIZONTAL PUSH-UP POSITION` (`UNCERTAIN`). Drop into a side-profile plank, perform one full push-up → counts `01`. Let your hips sag → warns `HIP SAGGING - KEEP BODY STRAIGHT` (`INCORRECT`).
+6. **Test Shoulders (`4`) & Abs (`5`)**: Press `4` (overhead press facing camera) and `5` (standing side bends left/right) to test balanced lockout detection and oblique bend depth tracking.
+7. **Test Missing-Person Safety**: Step outside the camera view → banner shows `PERSON NOT DETECTED - ADJUST POSITION`, status turns amber (`UNCERTAIN`), and counts remain preserved.
+
+---
+
+## 5. How Repetition Validation Works
+
+```text
+Webcam Frame (BGR)
+   └─> MediaPipe Pose Landmarker (RGB, VIDEO timestamps)
+         └─> PostureAnalyzer (joint angles, normalization, smoothing, ML / rule check)
+               └─> 5-Phase RepetitionCounter (hysteresis + minimum duration + ROM)
+                     └─> OpenCV PostureVisualizer (skeleton, angles, HUD, alerts, clickable buttons)
+```
+
+`rep_count` increases by `+1` **only when all three conditions hold**:
+1. The exercise's 5-phase state machine completes a full start → peak → return cycle (no premature reversals, duplicates, or bouncing).
+2. Landmark visibility and tracking remain reliable (`>= 0.4` confidence).
+3. Both real-time biomechanical checks and the trained classifier (when active) accept the form as `CORRECT`.
+
+If a trained `.pth` or `.joblib` artifact is missing or fails to load, the analyzer logs a message and switches smoothly to `RULE_BASED_FALLBACK` without crashing.
+
+---
+
+## 6. Project Architecture
+
+```text
+AIPostureCorrection/
+├── main.py                      # Application entry point, webcam loop, keyboard + mouse switching
+├── camera.py                    # Reusable Camera wrapper with error handling & cleanup
+├── pose_estimation.py           # MediaPipe Pose Landmarker (Tasks API, RunningMode.VIDEO)
+├── angle_calculation.py         # Vector dot-product joint angles & vertical inclination
+├── posture_analysis.py          # Exercise analyzers (Squat, Bicep Curl, Push-Up, Shoulders, Abs) + ML loading
+├── repetition_counter.py        # 5-phase finite-state machines with hysteresis & form gating
+├── visualization.py             # Skeleton overlay, HUD panel, posture banners & clickable buttons
+├── requirements.txt             # Verified Python package versions
+├── .gitignore                   # Excludes local data/ datasets, .venv/, caches & OS junk
+├── README.md
+│
+├── models/                      # Pretrained MediaPipe + trained RF/GRU artifacts & metadata
+│   ├── pose_landmarker_lite.task
+│   ├── squat_form_classifier.joblib
+│   ├── squat_form_gru.pth
+│   ├── squat_model_metadata.json
+│   ├── bicep_curl_gru.pth
+│   ├── bicep_curl_form_classifier.joblib
+│   ├── bicep_curl_metadata.json
+│   ├── push_up_gru.pth
+│   ├── push_up_form_classifier.joblib
+│   ├── push_up_metadata.json
+│   ├── shoulder_form_classifier.joblib
+│   ├── shoulder_gru.pth
+│   ├── shoulder_metadata.json
+│   ├── abs_gru.pth
+│   ├── abs_form_classifier.joblib
+│   └── abs_metadata.json
+│
+├── training/                    # Dataset inspection, pose extraction, splitting & model training scripts
+└── reports/                     # Saved evaluation reports, CSV metrics & plots per exercise
 ```
 
 ---
 
-## 6. Evaluation Results & Model Artifacts
+## 7. Trained Models & Evaluation Results (Fitness-7)
 
-Full reports: [reports/model_evaluation_report.md](reports/model_evaluation_report.md) | [reports/training_summary_report.md](reports/training_summary_report.md)
+All 5 exercise classifiers were trained offline on the local **Fitness-7** dataset using **strict participant-independent train / validation / test splits** (exact MD5 duplicates and label-conflicting videos removed; zero participant overlap across splits):
 
-| Model | Split | Accuracy | Macro F1 | INCORRECT Recall | CORRECT Recall |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Random Forest | Validation (`n=77`) | `0.7273` | `0.7265` | `0.7895` | `0.6667` |
-| Random Forest | Test (`n=59`) | `0.5763` | `0.5426` | `0.3000` | `0.8621` |
-| PyTorch GRU | Validation (`n=77`) | `0.6494` | `0.6374` | `0.8421` | `0.4615` |
-| PyTorch GRU | Test (`n=59`) | `0.4576` | `0.4499` | `0.3333` | `0.5862` |
+| Exercise | Viewpoint | Clean Videos / Cycles | Selected Model (by Val) | Val Accuracy (F1) | Test Accuracy (F1) | Reports |
+| --- | :---: | :---: | :--- | :---: | :---: | --- |
+| **Squats** | `side` | `44` videos / `493` cycles | `RandomForestClassifier` ([`squat_form_classifier.joblib`](models/squat_form_classifier.joblib)) | `0.7273` (`0.7265`) | `0.5763` (`0.5426`) | [Squats Evaluation](reports/Squats/model_evaluation_report.md) · [Summary](reports/Squats/training_summary_report.md) |
+| **Bicep Curls** | `front` | `48` videos (`32`/`8`/`8` split) | `BicepCurlGRUClassifier` ([`bicep_curl_gru.pth`](models/bicep_curl_gru.pth)) | `0.8750` (`0.8730`) | `0.3750` (`0.3651`) | [Bicep Curl Evaluation](reports/BicepCurl/posture_evaluation.md) · [Final Report](reports/BicepCurl/final_model_report.md) |
+| **Push-Ups** | `side` | `44` videos / `438` cycles | `PushUpGRUClassifier` ([`push_up_gru.pth`](models/push_up_gru.pth)) | `0.9455` (`0.9436`) | `0.4658` (`0.4388`) | [Push-Up Evaluation](reports/PushUp/posture_evaluation.md) · [Final Report](reports/PushUp/final_model_report.md) |
+| **Shoulders** | `front` | `49` videos / `533` cycles | `RandomForestClassifier` ([`shoulder_form_classifier.joblib`](models/shoulder_form_classifier.joblib)) | `0.6829` (`0.6411`) | `0.6190` (`0.6188`) | [Shoulders Evaluation](reports/Shoulder/posture_evaluation.md) · [Inspection](reports/Shoulder/dataset_inspection.md) |
+| **Abs** | `front` | `46` videos / `582` cycles | `ExerciseGRUClassifier` ([`abs_gru.pth`](models/abs_gru.pth)) | `0.7952` (`0.7933`) | `0.4561` (`0.4519`) | [Abs Evaluation](reports/Abs/posture_evaluation.md) · [Inspection](reports/Abs/dataset_inspection.md) |
 
-- **Saved Artifacts (`models/`)**:
-  - [models/pose_landmarker_lite.task](models/pose_landmarker_lite.task) — MediaPipe Pose Landmarker Lite model
-  - [models/squat_form_classifier.joblib](models/squat_form_classifier.joblib) — Selected Random Forest pipeline
-  - [models/squat_form_gru.pth](models/squat_form_gru.pth) — Trained PyTorch GRU checkpoint
-  - [models/squat_model_metadata.json](models/squat_model_metadata.json) — Feature ordering, normalization spec, and evaluation metrics
+*(Note: For Push-Ups, Random Forest achieved `0.6301` test accuracy / `0.5550` macro F1 vs. GRU `0.4658` on the 4 unseen test subjects; for Abs, Random Forest achieved `0.5088` test accuracy vs. GRU `0.4561`. Full per-class metrics and confusion matrices are linked in each report.)*
 
 ---
 
-## 7. Model Integration & Fallback
+## 8. Optional: Re-Running Dataset Preprocessing & Training
 
-- Integrated directly into `SquatPostureAnalyzer` in [posture_analysis.py](posture_analysis.py) and gated inside [repetition_counter.py](repetition_counter.py).
-- During a squat, `SquatPostureAnalyzer` collects the normalized `(N, 14)` feature trajectory using `training/inference_utils.py`. When a complete depth-reaching squat returns to standing, `classify_sequence()` predicts `CORRECT` or `INCORRECT` (or `UNCERTAIN` for invalid/low-confidence sequences).
-- `SquatRepetitionCounter` increments `successful_reps` only when the complete movement cycle finishes, landmarks are reliable, and the classifier returns `CORRECT`.
-- **Fallback**: If `models/squat_form_classifier.joblib` is missing or fails to load, `SquatPostureAnalyzer` automatically switches to `RULE_BASED_FALLBACK` mode (`Exercise: SQUAT [Rules]` in the HUD) without crashing.
-
----
-
-## 8. Known Limitations
-
-- **Weak Supervision**: Repetition segments inherit video-level `good`/`bad` labels from Fitness-7, not per-rep clinical labels.
-- **Small Participant Count**: Only `23` unique side-view participants (`3` val / `4` test subjects), leading to variance across held-out subjects (`0.5763` test accuracy, `0.3000` test `INCORRECT` recall).
-- **Side-View Requirement**: Trained strictly on `side`-view squat clips; frontal-plane issues (e.g., knee valgus) are not captured.
-- **Prototype Heuristic Fallback Thresholds**: Fallback rule thresholds in `SquatThresholds` and thresholds for Bicep Curls / Push-Ups are adjustable prototype values, not universal medical standards.
-
----
-
-## 9. Running & Live Webcam Testing Instructions
+The raw Fitness-7 dataset is excluded from Git via [`.gitignore`](.gitignore) (`data/`). If you place Fitness-7 locally at `data/raw/Fitness7/Dataset Exercise-wise/`, you can re-run any training pipeline from scratch:
 
 ```powershell
-.\.venv\Scripts\python.exe main.py
+# Squats
+python training/inspect_dataset.py
+python training/preprocess_dataset.py
+python training/train_random_forest.py
+python training/train_gru.py
+python training/evaluate_models.py
+
+# Bicep Curls
+python training/inspect_bicep_curl.py
+python training/preprocess_bicep_curl.py
+python training/train_bicep_curl_models.py
+python training/evaluate_bicep_curl.py
+
+# Push-Ups
+python training/inspect_push_up.py
+python training/preprocess_push_up.py
+python training/train_push_up_models.py
+
+# Shoulders & Abs
+python training/train_shoulder_abs.py --exercise all --sample-stride 2
 ```
 
-1. **Positioning**:
-   - **Squats (`1`)**: Stand **sideways (~90° profile)** 2–3 meters from the webcam with your full body (`SHOULDER`, `HIP`, `KNEE`, `ANKLE`) inside the frame.
-   - **Bicep Curls (`2`)**: Face the camera (works both full-body and upper-body desk framing) so shoulders, elbows, and wrists remain clearly visible.
-   - **Push-Ups (`3`)**: Side profile on the floor so shoulder, elbow, wrist, hip, and ankle remain in view.
-   - **Shoulders (`4`)**: Overhead shoulder press facing the camera (full-body or desk framing).
-   - **Abs (`5`)**: Standing lateral side bends facing the camera (full-body or waist-up framing).
-2. **Verify Mode**: Check that the top-left HUD displays `[TRAINED MODEL]` (or `[RULE FALLBACK]` if the model file is unavailable).
-3. **Controls (Keyboard or Clickable On-Screen Buttons)**:
-   - `1` = Squats, `2` = Bicep Curls, `3` = Push-Ups, `4` = Shoulders, `5` = Abs (or `N`/`Tab` to cycle, or click any `[1]`..`[5]` button in the top-right of the OpenCV window)
-   - `R` = Reset repetition counter (or click `[R] Reset`)
-   - `Q` / `ESC` = Quit and release camera/MediaPipe resources (or click `[Q] Quit`)
-4. **Manual Verification**:
-   - Test side-view squats and front-view alternating left/right curls; confirm left/right/total counts increment only on complete valid reps, incomplete/bad-form reps are rejected without erasing prior counts, and stepping out of frame displays `"PERSON NOT DETECTED - ADJUST POSITION"`.
-
 ---
 
-## 10. Bicep Curl ML Pipeline, Artifacts & Reports
+## 9. Known Limitations & Troubleshooting
 
-- **Training & Annotation Scripts**:
-  - `training/inspect_bicep_curl.py` — Phase 1 inspection & `data/processed/BicepCurl/manifest.csv` (`48` clean `front`-view videos across `24` participants after excluding `10` label-conflicting and `2` duplicate files).
-  - `training/preprocess_bicep_curl.py` — MediaPipe Pose Landmarker (`pose_landmarker_lite.task`) feature extraction (`18` bilateral normalized features, `64`-step sequence resampling, `93` video-level summary features) and participant-wise splits (`16` train / `4` val / `4` test).
-  - `training/annotate_bicep_curl_reps.py` — Candidate repetition proposal (`--propose`) and interactive verification tool (`--review`) saving to `data/processed/BicepCurl/rep_annotations.csv`.
-  - `training/train_bicep_curl_models.py` — Trains Random Forest (`models/bicep_curl_form_classifier.joblib`) and PyTorch GRU (`models/bicep_curl_gru.pth`), selects winner on held-out validation (`BicepCurlGRUClassifier`: `0.8750` val vs `0.7500` RF; `0.3750` test on `4` unseen participants), and writes `models/bicep_curl_metadata.json`.
-  - `training/evaluate_bicep_curl.py` — Generates all reports, CSV exports, and plots under `reports/BicepCurl/`:
-    - [reports/BicepCurl/dataset_inspection.md](reports/BicepCurl/dataset_inspection.md)
-    - [reports/BicepCurl/training_report.md](reports/BicepCurl/training_report.md)
-    - [reports/BicepCurl/posture_evaluation.md](reports/BicepCurl/posture_evaluation.md)
-    - [reports/BicepCurl/repetition_evaluation.md](reports/BicepCurl/repetition_evaluation.md)
-    - [reports/BicepCurl/final_model_report.md](reports/BicepCurl/final_model_report.md)
+### Known Limitations
+- **Weak Supervision**: Fitness-7 labels videos at the clip level (`good`/`bad`) rather than labeling every individual repetition clinically; single noisy reps inside a `bad` clip create label noise.
+- **Small Participant Count in Held-Out Splits**: Validation and test splits contain 3–4 unseen participants each, causing accuracy variance across subjects (e.g., Bicep Curl, Push-Up, and Abs GRU models score `0.795–0.946` on validation but drop to `0.375–0.466` on unseen test participants). Real-time biomechanical guardrails (`posture_analysis.py`) protect against false acceptance/rejection during live use.
+- **Viewpoint Sensitivity**: Models are trained on a single primary viewpoint per exercise (`side` for Squats & Push-Ups; `front` for Bicep Curls, Shoulders, & Abs). Standing at an unsupported angle degrades angle accuracy.
+- **Prototype Thresholds**: Rule-based threshold defaults (`SquatThresholds`, `BicepCurlThresholds`, `PushUpThresholds`, `ShoulderThresholds`, `AbsThresholds`) are tunable heuristic prototypes, not clinical medical standards.
 
----
-
-## 11. Push-Up ML Pipeline, Artifacts & Reports
-
-- **Training & Feature Scripts**:
-  - `training/inspect_push_up.py` — Phase 1 inspection & `data/processed/PushUp/manifest.csv` (`44` clean `side`-view videos across `23` participants after excluding `4` label-conflicting and `2` duplicate files from `144` total videos).
-  - `training/push_up_utils.py` & `training/preprocess_push_up.py` — MediaPipe Pose Landmarker (`pose_landmarker_lite.task`) feature extraction (`14` normalized side-profile features, `32`-step cycle resampling, `78` cycle-level tabular features), yielding `438` cycles across `41` segmented videos (`15` train / `3` val / `4` test participants; `310` train / `55` val / `73` test cycles; zero participant overlap).
-  - `training/train_push_up_models.py` — Trains Random Forest (`models/push_up_form_classifier.joblib`) and PyTorch GRU (`models/push_up_gru.pth`), selects winner on held-out validation (`PushUpGRUClassifier`: `0.9455` val accuracy / `0.9436` macro F1 vs `0.5455` / `0.5140` RF; `0.4658` GRU vs `0.6301` RF on `4` unseen test participants), and writes `models/push_up_metadata.json`.
-  - **Integration**: `PushUpPostureAnalyzer` in `posture_analysis.py` loads `models/push_up_gru.pth` (falling back to `RULE_BASED_FALLBACK` if missing/corrupt) and works with `PushUpRepetitionCounter`.
-  - **Reports & Charts (`reports/PushUp/`)**:
-    - [reports/PushUp/dataset_inspection.md](reports/PushUp/dataset_inspection.md)
-    - [reports/PushUp/training_report.md](reports/PushUp/training_report.md)
-    - [reports/PushUp/posture_evaluation.md](reports/PushUp/posture_evaluation.md)
-    - [reports/PushUp/final_model_report.md](reports/PushUp/final_model_report.md)
-    - [reports/PushUp/evaluation_metrics.csv](reports/PushUp/evaluation_metrics.csv)
-
----
-
-## 12. Shoulders & Abs ML Pipeline, Artifacts & Reports
-
-- **Shared Pipeline & Utilities**:
-  - [training/shoulder_utils.py](training/shoulder_utils.py) (`18` front-view bilateral shoulder-press features, `32`-step sequences, `109` cycle summary features).
-  - [training/abs_utils.py](training/abs_utils.py) (`14` front-view lateral side-bend features, `32`-step sequences, `77` cycle summary features).
-  - [training/train_shoulder_abs.py](training/train_shoulder_abs.py) — Phase 1–8 inspection, feature extraction (`sample_stride=2`), participant-independent splits, RF + PyTorch GRU training, and reporting.
-- **Shoulders (Overhead Shoulder Press, `front` view)**:
-  - `49` clean `front`-view videos (`24` `CORRECT`, `25` `INCORRECT`, `25` participants) -> `533` cycles (`367` train / `82` val / `84` test across `17` / `4` / `4` participants; `0` excluded).
-  - **Selected Model**: `RandomForestClassifier` ([models/shoulder_form_classifier.joblib](models/shoulder_form_classifier.joblib)) — `0.6829` val accuracy (`0.6411` macro F1), `0.6190` test accuracy (`0.6188` macro F1, `0.6410` `INCORRECT` recall) vs. GRU `0.6829` val / `0.5238` test.
-  - Reports: [reports/Shoulder/dataset_inspection.md](reports/Shoulder/dataset_inspection.md), [reports/Shoulder/posture_evaluation.md](reports/Shoulder/posture_evaluation.md), [reports/Shoulder/evaluation_metrics.csv](reports/Shoulder/evaluation_metrics.csv).
-- **Abs (Standing Lateral Side Bends, `front` view)**:
-  - `46` clean `front`-view videos (`23` `CORRECT`, `23` `INCORRECT`, `23` participants) -> `582` cycles (`385` train / `83` val / `114` test across `16` / `3` / `4` participants; `0` excluded).
-  - **Selected Model**: `ExerciseGRUClassifier` ([models/abs_gru.pth](models/abs_gru.pth)) — `0.7952` val accuracy (`0.7933` macro F1, `0.9024` `INCORRECT` recall), `0.4561` test accuracy (`0.4519` macro F1) vs. Random Forest `0.5663` val / `0.5088` test.
-  - Reports: [reports/Abs/dataset_inspection.md](reports/Abs/dataset_inspection.md), [reports/Abs/posture_evaluation.md](reports/Abs/posture_evaluation.md), [reports/Abs/evaluation_metrics.csv](reports/Abs/evaluation_metrics.csv).
-- **Integration**: `ShoulderPostureAnalyzer` / `ShoulderRepetitionCounter` (`4`) and `AbsPostureAnalyzer` / `AbsRepetitionCounter` (`5`) in [posture_analysis.py](posture_analysis.py) and [repetition_counter.py](repetition_counter.py), both with automatic `RULE_BASED_FALLBACK`.
+### Troubleshooting
+- **Webcam fails to open (`CameraError`)**: Close other apps using your camera (Zoom, Teams, Browser), verify Windows/macOS camera privacy permissions, or pass a different camera index to `run_application(camera_index=1)` in `main.py`.
+- **`1`–`5` keys don't switch exercises**: Click once inside the OpenCV video window to focus it, press **`N`** / **`Tab`** to cycle, or directly click the **`[1]`–`[5]` buttons** in the top-right corner of the video window.
+- **`RULE FALLBACK` shown instead of `TRAINED MODEL`**: Verify that the corresponding `.joblib` or `.pth` file exists inside `models/` and that `scikit-learn`, `joblib`, and `torch` are installed in the active `.venv`.
+- **Skeleton flickers or shows `LOW LANDMARK VISIBILITY`**: Improve front/side room lighting, wear contrasting clothing against the background, and step slightly farther back so required joints fit comfortably inside the frame.
